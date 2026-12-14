@@ -1,0 +1,21 @@
+'use strict';
+// Scripted stand-in for an OpenAI-compatible chat API, for tests. Not a real model.
+// It reads the packet, notes and open blocks, then checks and submits the stored reading plus five things it should
+// not have: the Louisiana appraisal block placed on Suit Against Us, a Nevada amendment with words the instruction
+// does not contain, the Florida fraud block kept as a note only, Georgia put in scope from a line that says it is not,
+// and Texas called base form only though its endorsement is in the packet. The server must drop all five.
+const S = require('../lib/sample');
+const call = (id, name, args) => ({ id, type: 'function', function: { name, arguments: JSON.stringify(args) } });
+const plan = Object.assign({}, S.READING, {
+  blocks: [{ block: 'LA 06 24 #2', action: 'delete', clause: 'I CONDITIONS D' }, { block: 'NV 03 25 #1', action: 'amend', clause: 'I EXCLUSIONS A.2', old_words: 'sinkhole', new_words: 'sinkholes' }, { block: 'FL 03 25 #4', action: 'info' }].concat(S.READING.blocks),
+  scope: S.READING.scope.concat([{ states: ['GA'], line: 8 }]),
+  base_only: S.READING.base_only.concat([{ state: 'TX', line: 4 }]),
+});
+const steps = [[call('a1', 'get_packet', {}), call('a2', 'get_notes', {})], [call('a3', 'get_open_blocks', {}), call('a4', 'get_clause', { id: 'I CONDITIONS C' })], [call('a5', 'check_plan', plan)], [call('a6', 'submit_plan', plan)]];
+function fetchImpl() {
+  return async (url, o) => {
+    const m = JSON.parse(o.body), nt = m.messages.filter(x => x.role === 'assistant').length;
+    return { ok: true, json: async () => ({ choices: [{ message: { role: 'assistant', content: null, tool_calls: steps[Math.min(nt, steps.length - 1)] } }], usage: { prompt_tokens: 50, completion_tokens: 20 } }) };
+  };
+}
+module.exports = { fetchImpl, plan };

@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy form intake</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--bar:#3A4550;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:46ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--late)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:3px 5px 2px;border-radius:3px;border:1px solid var(--ink3);color:var(--ink2);margin-right:6px;vertical-align:1px}.tag.stat{border-color:var(--hot);color:var(--hot)}.tag.urgent{border-color:var(--late);color:var(--late)}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=number]{height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+.lede{max-width:72ch}
+textarea{width:100%;height:120px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}#notes{font-family:var(--ui);font-size:14px}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.gate{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gate .call{font:700 22px/1 var(--mono);padding:8px 12px;border-radius:8px;border:2px solid var(--hot);color:var(--hot)}.gate .call.go{border-color:var(--ok);color:var(--ok)}.gate p{margin:0;flex:1 1 320px}
+.st{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}.st.b{border-color:var(--hot);color:var(--hot)}.st.w{border-color:var(--late);color:var(--late)}
+.tt td{vertical-align:top}.tt td.why{color:var(--ink2);font-size:13.5px}.tt td .fix{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.ql{margin:0;padding-left:20px}.ql li{margin:4px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+.bar{height:6px;background:var(--bar);border-radius:3px;margin-top:4px}.bar i{display:block;height:6px;border-radius:3px;background:var(--late)}.tt tr.tot td{border-top:1px solid var(--ink3);font-weight:700}.tt td.neg{color:var(--ink2)}.trap{color:var(--late);font-size:12.5px;display:block}.hook{margin:10px 0 0;font-size:15px}.hook b{color:var(--late)}.wd{border-top:1px solid var(--line);padding:10px 0}.wd:first-of-type{border-top:0}.wd h3{margin:0;font-size:15.5px}.wd ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}details.conn{margin-top:10px;font-size:14px;color:var(--ink2)}details.conn .row2{margin-top:6px}
+<body><div class="page">
+.mx td.c{text-align:center;padding:6px 4px}.mx th.c{text-align:center}.cellb{display:inline-block;min-width:26px;font:700 11px/1 var(--mono);padding:4px 4px 3px;border-radius:3px;border:1px solid var(--line);color:var(--ink3)}.cellb.bad{border-color:var(--hot);color:var(--hot)}.cellb.chg{border-color:var(--late);color:var(--late)}.cellb.okk{color:var(--ok);border-color:transparent}.cellb.rev{border-color:var(--ink2);color:var(--ink2)}
+.ins{font-size:13.5px;color:var(--ink2);display:block;margin-top:2px;max-width:60ch}.wf{display:block;font:400 12.5px/1.45 var(--mono);color:var(--ink2);margin-top:4px;background:#12161A;padding:6px 8px;border-radius:6px}.legend{font-size:12.5px;color:var(--ink3);margin:8px 0 0}.legend .cellb{margin:0 4px 0 10px}
+#endorse,#tpl{height:150px}
+</style><body><div class="page">
+<div class="top"><h1 class="title">Policy form intake<small class="lede">For loading a new carrier onto a claims-letter platform. Drop in the base policy form, the state amendatory endorsements, the carrier's letter templates and the kickoff notes. Code builds each state's policy as amended and checks every template quote against it; the agent places the endorsement instructions written in loose words and reads the notes. You get the go-live call, the templates that need a state version, and the wording to use.</small></h1><div class="nums" id="nums"></div></div>
+<div class="card gate" id="gate"></div>
+<div class="cols"><div>
+ <div class="card"><h2>Templates against each state's policy</h2><p class="s">Every quote in the template library, checked in every go-live state it is used in.</p><div class="scroll"><table class="tt mx" id="tm"></table></div><p class="legend"><span class="cellb okk">ok</span>quotes the wording in force<span class="cellb chg">chg</span>quotes wording the state changed<span class="cellb bad">del</span>clause deleted here<span class="cellb bad">not</span>not in the policy<span class="cellb rev">rev</span>state adds wording</p><p class="hook" id="hook"></p></div>
+ <div class="card"><h2>What to fix</h2><p class="s">Each failing template and state, with the wording in force there.</p><div id="fix"></div></div>
+ <div class="card"><h2>Where each state differs from the base form</h2><p class="s" id="mxs"></p><div class="scroll"><table class="tt mx" id="mx"></table></div></div>
+ <div class="card"><h2>Endorsement instructions</h2><p class="s">Every instruction in the packet, the clause it changes, and how it was placed. Open ones come first.</p><div class="scroll"><table class="tt" id="blk"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Inputs</h2><p class="s">The base form needs section headings like "SECTION I - EXCLUSIONS" and paragraphs like "A." and "1.". Separate endorsements with a line of three dashes; each form number ends with the state and edition. The templates CSV needs states, cites and quoted_text.</p>
+  <label class="lbl" for="base">Base policy form</label><textarea id="base" spellcheck="false"></textarea>
+  <label class="lbl" for="endorse">State amendatory endorsements</label><textarea id="endorse" spellcheck="false"></textarea>
+  <label class="lbl" for="tpl">Letter templates CSV</label><textarea id="tpl" spellcheck="false"></textarea>
+  <label class="lbl" for="notes">Kickoff notes, one per line</label><textarea id="notes"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Run the intake</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Questions for the carrier</h2><p class="s">From the checks and the agent's reading.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>States</h2><p class="s">Which edition each go-live state is on, and why.</p><ul class="ql" id="sts"></ul></div>
+ <div class="card"><h2>What the notes changed</h2><p class="s">Readings tied to the note line that says so, and lines nothing used.</p><ul class="ql" id="nts"></ul></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A clause, wording, edition or note line the inputs do not support is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ <div class="card"><h2>Downloads</h2><p class="s">Each state's policy as amended, clause by clause, and every template fix with the wording to use.</p><div class="row2"><button class="btn" id="dllib">Policy library CSV</button><button class="btn" id="dlfix">Template fixes CSV</button></div></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+/*BUNDLE*/
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const inputs=()=>({base:$('base').value,endorsements:$('endorse').value,templates:$('tpl').value,notes:$('notes').value});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the open instructions and the notes'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const st=(t,k)=>'<span class="st '+(k||'')+'">'+esc(t)+'</span>',sm=x=>'<span class="m">'+x+'</span>';
+const CELL={ok:['ok','okk'],changed:['chg','chg'],deleted:['del','bad'],not_in_policy:['not','bad'],bad_cite:['cite','bad'],review:['rev','rev']};
+const WORD={changed:'quotes wording this state changed',deleted:'cites a clause this state deletes',not_in_policy:'quotes words that are not in the policy',bad_cite:'cites a paragraph the form does not have',review:'state adds wording'};
+const group=list=>{const m=new Map();list.forEach(b=>{const k=b.status+'|'+b.detail+'|'+b.in_effect;if(!m.has(k))m.set(k,Object.assign({states:[]},b));m.get(k).states.push(b.state)});return [...m.values()]};
+const SCELL={base:['',''],replaced:['rep','chg'],amended:['amd','chg'],deleted:['del','bad'],added:['add','rev'],absent:['','']};
+function paint(r,mode){R=r;const c=r.checked,sts=r.states.filter(s=>s.in_scope).map(s=>s.state);
+ $('nums').innerHTML=[[c.fails+' / '+c.pairs,'template-state pairs failing',c.fails?'r':''],[c.templates+' of '+r.templates.length,'templates need a fix',c.templates?'r':''],[r.counts.placed+' / '+r.counts.blocks,'endorsement instructions placed',r.counts.open?'r':''],[sts.length,'go-live states','']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ $('gate').innerHTML='<span class="call '+(r.gate.call==='HOLD'?'':'go')+'">'+r.gate.call+'</span><p>'+esc(r.summary)+(r.gate.blockers.length?'<span class="fix" style="display:block;margin-top:6px">'+r.gate.blockers.map(b=>'<b>'+esc(b.type)+':</b> '+esc(b.text)+' '+sm(esc(b.fix))).join('<br>')+'</span>':'')+(r.agent_summary?' '+sm('Agent: '+esc(r.agent_summary)):'')+'</p>';
+ $('tm').innerHTML='<thead><tr><th>Template</th>'+sts.map(s=>'<th class="c">'+s+'</th>').join('')+'</tr></thead><tbody>'+r.templates.map(t=>'<tr><td>'+esc(t.template)+sm(esc(t.type))+'<span class="ins">'+esc(t.cites)+'</span></td>'+sts.map(s=>{const p=r.pairs.find(x=>x.template===t.template&&x.state===s);if(!p)return '<td class="c"></td>';const k=CELL[p.status];return '<td class="c"><span class="cellb '+k[1]+'" title="'+esc(p.detail||'')+'">'+k[0]+'</span></td>'}).join('')+'</tr>').join('')+'</tbody>';
+ $('hook').innerHTML='Checked against the base form alone, '+(r.naive.pairs-r.naive.fails)+' of '+r.naive.pairs+' pairs pass. Checked against each state\'s policy as amended, <b>'+c.fails+' fail across '+c.templates+' templates</b>.'+(r.skipped_states.length?' Not checked because not in this go-live: '+esc(r.skipped_states.join(', '))+'.':'');
+ const bad=r.templates.filter(t=>t.bad.length||t.review.length);
+ $('fix').innerHTML=bad.length?bad.map(t=>'<div class="wd"><h3>'+esc(t.template)+' '+sm(esc(t.cites))+'</h3><ul>'+group(t.bad.concat(t.review.map(x=>Object.assign({status:'review'},x)))).map(b=>'<li><b>'+b.states.join(', ')+'</b> '+esc(WORD[b.status])+'. '+esc(b.detail||'')+(b.in_effect?'<span class="wf">'+esc(b.in_effect)+'</span>':'')+'</li>').join('')+'</ul><p class="s" style="margin:4px 0 0">Template quote: "'+esc(t.quote)+'"</p></div>').join(''):'<p class="s">Every template quotes wording in force in each state it is used in.</p>';
+ $('mxs').textContent=r.matrix.length+' clauses read differently in at least one go-live state. Every other clause reads as the base form.';
+ $('mx').innerHTML='<thead><tr><th>Clause</th>'+sts.map(s=>'<th class="c">'+s+'</th>').join('')+'</tr></thead><tbody>'+r.matrix.map(m=>'<tr><td>'+esc(m.label)+'</td>'+sts.map(s=>{const k=SCELL[m.cells[s]]||['',''];return '<td class="c">'+(k[0]?'<span class="cellb '+k[1]+'">'+k[0]+'</span>':'<span class="m">base</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+ const blks=r.blocks.slice().sort((a,b)=>(a.status==='open'?0:a.status==='not used'?2:1)-(b.status==='open'?0:b.status==='not used'?2:1));
+ $('blk').innerHTML='<thead><tr><th>Block</th><th>Placed as</th><th>How</th></tr></thead><tbody>'+blks.map(b=>'<tr><td>'+esc(b.id)+'<span class="ins">'+esc(b.instruction.length>170?b.instruction.slice(0,170)+'...':b.instruction)+'</span></td><td>'+(b.status==='open'?st('open','b')+'<span class="fix">'+esc(b.why)+(b.candidates.length?' Closest: '+esc(b.candidates.map(x=>x.label).join('; ')):'')+'</span>':b.status==='not used'?st('edition not used','w'):b.action==='info'?'note only':esc(b.action)+' '+esc(b.clause_label))+'</td><td class="why">'+esc(b.from)+(b.conflict&&b.status!=='open'?'<span class="trap">paragraph number and heading disagree; placed by heading</span>':'')+'</td></tr>').join('')+'</tbody>';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.line?sm('line '+q.line):'')+'</li>').join('')||'<li>No questions.</li>';
+ $('sts').innerHTML=r.states.filter(s=>s.in_scope).map(s=>'<li><b>'+s.state+'</b> '+(s.form?esc(s.form)+sm(s.edition_from==='notes'?'edition from note line '+s.edition_line+(s.editions.length>1?', also in packet: '+esc(s.editions.filter(e=>e!==s.edition).join(', ')):''):esc(s.edition_from)):s.base_only?'base form only'+sm('note line '+s.base_only_line):st('no endorsement','b'))+(s.notes.length?'<span class="fix">'+s.notes.map(n=>'Note kept: '+esc(n.text)).join('<br>')+'</span>':'')+'</li>').join('');
+ $('nts').innerHTML=r.assumptions.map(a=>'<li>Assumed: '+esc(a)+'</li>').concat(r.unused_lines.map(l=>'<li>Not used: '+esc(l.text)+sm('line '+l.line)+'</li>')).join('')||'<li>Nothing read from the notes.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+sm(esc(x.why))+'</li>').join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dllib').onclick=()=>save('policy-library-by-state.csv',D.libraryCSV(R),'text/csv');$('dlfix').onclick=()=>save('template-fixes.csv',D.templateCSV(R),'text/csv');
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+const fill=()=>{$('base').value=S.BASE;$('endorse').value=S.ENDORSEMENTS;$('tpl').value=S.TEMPLATES;$('notes').value=S.NOTES};
+$('reset').onclick=()=>{fill();msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Run the intake';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the endorsements and the notes</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+fill();paint(local());ping();
+</script></div></body></html>

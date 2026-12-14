@@ -1,0 +1,8 @@
+Kickoff with Juniper Ridge Mutual claims ops on Dec 9, 2026. Homeowners claim letters go live Jan 12, 2027.
+Go-live states: FL, LA, TX, AZ, NV, CO.
+Base form is JRM HO 100 01 24 in every state.
+Colorado stays on the plain form until the CO amendatory clears the DOI; nothing to layer there yet.
+AZ: the 01 27 filing only kicks in for new business written on or after 1/1/27, so every open claim is still on 06 24.
+Their letter templates live in one library and get reused across states; they want to know which ones break where.
+LA adjusters still send appraisal acknowledgments out of habit, and claims ops is not sure that is right.
+GA is in the template library but is not part of this go-live.

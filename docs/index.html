@@ -1,0 +1,663 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy form intake</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--bar:#3A4550;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:46ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--late)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:3px 5px 2px;border-radius:3px;border:1px solid var(--ink3);color:var(--ink2);margin-right:6px;vertical-align:1px}.tag.stat{border-color:var(--hot);color:var(--hot)}.tag.urgent{border-color:var(--late);color:var(--late)}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=number]{height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+.lede{max-width:72ch}
+textarea{width:100%;height:120px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}#notes{font-family:var(--ui);font-size:14px}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.gate{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gate .call{font:700 22px/1 var(--mono);padding:8px 12px;border-radius:8px;border:2px solid var(--hot);color:var(--hot)}.gate .call.go{border-color:var(--ok);color:var(--ok)}.gate p{margin:0;flex:1 1 320px}
+.st{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}.st.b{border-color:var(--hot);color:var(--hot)}.st.w{border-color:var(--late);color:var(--late)}
+.tt td{vertical-align:top}.tt td.why{color:var(--ink2);font-size:13.5px}.tt td .fix{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.ql{margin:0;padding-left:20px}.ql li{margin:4px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+.bar{height:6px;background:var(--bar);border-radius:3px;margin-top:4px}.bar i{display:block;height:6px;border-radius:3px;background:var(--late)}.tt tr.tot td{border-top:1px solid var(--ink3);font-weight:700}.tt td.neg{color:var(--ink2)}.trap{color:var(--late);font-size:12.5px;display:block}.hook{margin:10px 0 0;font-size:15px}.hook b{color:var(--late)}.wd{border-top:1px solid var(--line);padding:10px 0}.wd:first-of-type{border-top:0}.wd h3{margin:0;font-size:15.5px}.wd ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}details.conn{margin-top:10px;font-size:14px;color:var(--ink2)}details.conn .row2{margin-top:6px}
+<body><div class="page">
+.mx td.c{text-align:center;padding:6px 4px}.mx th.c{text-align:center}.cellb{display:inline-block;min-width:26px;font:700 11px/1 var(--mono);padding:4px 4px 3px;border-radius:3px;border:1px solid var(--line);color:var(--ink3)}.cellb.bad{border-color:var(--hot);color:var(--hot)}.cellb.chg{border-color:var(--late);color:var(--late)}.cellb.okk{color:var(--ok);border-color:transparent}.cellb.rev{border-color:var(--ink2);color:var(--ink2)}
+.ins{font-size:13.5px;color:var(--ink2);display:block;margin-top:2px;max-width:60ch}.wf{display:block;font:400 12.5px/1.45 var(--mono);color:var(--ink2);margin-top:4px;background:#12161A;padding:6px 8px;border-radius:6px}.legend{font-size:12.5px;color:var(--ink3);margin:8px 0 0}.legend .cellb{margin:0 4px 0 10px}
+#endorse,#tpl{height:150px}
+</style><body><div class="page">
+<div class="top"><h1 class="title">Policy form intake<small class="lede">For loading a new carrier onto a claims-letter platform. Drop in the base policy form, the state amendatory endorsements, the carrier's letter templates and the kickoff notes. Code builds each state's policy as amended and checks every template quote against it; the agent places the endorsement instructions written in loose words and reads the notes. You get the go-live call, the templates that need a state version, and the wording to use.</small></h1><div class="nums" id="nums"></div></div>
+<div class="card gate" id="gate"></div>
+<div class="cols"><div>
+ <div class="card"><h2>Templates against each state's policy</h2><p class="s">Every quote in the template library, checked in every go-live state it is used in.</p><div class="scroll"><table class="tt mx" id="tm"></table></div><p class="legend"><span class="cellb okk">ok</span>quotes the wording in force<span class="cellb chg">chg</span>quotes wording the state changed<span class="cellb bad">del</span>clause deleted here<span class="cellb bad">not</span>not in the policy<span class="cellb rev">rev</span>state adds wording</p><p class="hook" id="hook"></p></div>
+ <div class="card"><h2>What to fix</h2><p class="s">Each failing template and state, with the wording in force there.</p><div id="fix"></div></div>
+ <div class="card"><h2>Where each state differs from the base form</h2><p class="s" id="mxs"></p><div class="scroll"><table class="tt mx" id="mx"></table></div></div>
+ <div class="card"><h2>Endorsement instructions</h2><p class="s">Every instruction in the packet, the clause it changes, and how it was placed. Open ones come first.</p><div class="scroll"><table class="tt" id="blk"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Inputs</h2><p class="s">The base form needs section headings like "SECTION I - EXCLUSIONS" and paragraphs like "A." and "1.". Separate endorsements with a line of three dashes; each form number ends with the state and edition. The templates CSV needs states, cites and quoted_text.</p>
+  <label class="lbl" for="base">Base policy form</label><textarea id="base" spellcheck="false"></textarea>
+  <label class="lbl" for="endorse">State amendatory endorsements</label><textarea id="endorse" spellcheck="false"></textarea>
+  <label class="lbl" for="tpl">Letter templates CSV</label><textarea id="tpl" spellcheck="false"></textarea>
+  <label class="lbl" for="notes">Kickoff notes, one per line</label><textarea id="notes"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Run the intake</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Questions for the carrier</h2><p class="s">From the checks and the agent's reading.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>States</h2><p class="s">Which edition each go-live state is on, and why.</p><ul class="ql" id="sts"></ul></div>
+ <div class="card"><h2>What the notes changed</h2><p class="s">Readings tied to the note line that says so, and lines nothing used.</p><ul class="ql" id="nts"></ul></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A clause, wording, edition or note line the inputs do not support is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ <div class="card"><h2>Downloads</h2><p class="s">Each state's policy as amended, clause by clause, and every template fix with the wording to use.</p><div class="row2"><button class="btn" id="dllib">Policy library CSV</button><button class="btn" id="dlfix">Template fixes CSV</button></div></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+const SAMPLE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// Made-up demo: a homeowners carrier, Juniper Ridge Mutual, is going live on a claims-letter platform in six states.
+// The carrier, its forms, endorsements, templates and notes are all invented. The form wording was written for this
+// demo; it follows the usual shape of a homeowners special form but is not any filed form.
+
+const BASE = `JRM HO 100 01 24
+HOMEOWNERS POLICY - SPECIAL FORM
+Page 1 of 6
+SECTION I - PROPERTY COVERAGES
+A. Coverage A - Dwelling
+We cover the dwelling on the residence premises shown in the Declarations, including structures attached to the dwelling.
+B. Coverage B - Other Structures
+We cover other structures on the residence premises set apart from the dwelling by clear space.
+C. Coverage C - Personal Property
+We cover personal property owned or used by an insured while it is anywhere in the world.
+D. Coverage D - Loss Of Use
+If a loss covered under this Section makes the residence premises not fit to live in, we cover additional living expense.
+Page 2 of 6
+SECTION I - PERILS INSURED AGAINST
+A. Coverage A And B
+We insure against direct physical loss to property described in Coverages A and B unless the loss is excluded in Section I - Exclusions.
+B. Coverage C
+We insure for direct physical loss to property described in Coverage C caused by a peril listed in this policy unless the loss is excluded in Section I - Exclusions.
+Page 3 of 6
+SECTION I - EXCLUSIONS
+A. We do not insure for loss caused directly or indirectly by any of the following. Such loss is excluded regardless of any other cause or event contributing concurrently or in any sequence to the loss.
+1. Ordinance Or Law
+Ordinance Or Law means any ordinance or law requiring or regulating the construction, demolition, remodeling, renovation or repair of property.
+2. Earth Movement
+Earth Movement means earthquake, landslide, mudflow, subsidence or sinkhole, whether caused by natural or human forces.
+3. Water
+Water means flood, surface water, waves, tidal water or overflow of a body of water; water which backs up through sewers or drains; or water below the surface of the ground which seeps through a foundation.
+4. Power Failure
+Power Failure means the failure of power or other utility service if the failure takes place off the residence premises.
+5. Neglect
+Neglect means neglect of an insured to use all reasonable means to save and preserve property at and after the time of a loss.
+6. War
+War includes undeclared war, civil war, insurrection, rebellion or revolution.
+7. Nuclear Hazard
+This exclusion pertains to Nuclear Hazard to the extent set forth in the Nuclear Hazard Clause.
+8. Intentional Loss
+Intentional Loss means any loss arising out of any act an insured commits or conspires to commit with the intent to cause a loss.
+9. Governmental Action
+Governmental Action means the destruction, confiscation or seizure of property by order of any governmental or public authority.
+B. We do not insure for loss to property described in Coverages A and B caused by any of the following. However, any ensuing loss not excluded is covered.
+1. Weather Conditions
+Weather Conditions, but only if weather conditions contribute in any way with a cause or event excluded in A. above.
+2. Faulty Work
+Faulty, inadequate or defective planning, design, workmanship, materials or maintenance.
+3. Fungi, Wet Rot Or Bacteria
+Presence, growth or spread of fungi, wet rot or bacteria, unless hidden within walls or ceilings and resulting from a covered accidental discharge of water.
+Page 4 of 6
+SECTION I - CONDITIONS
+A. Duties After Loss
+In case of a loss to covered property, you must give prompt notice to us, protect the property from further damage, and send to us, within 60 days after our request, your signed, sworn proof of loss.
+B. Loss Settlement
+Covered property losses are settled at replacement cost without deduction for depreciation, subject to the conditions in this paragraph.
+C. Appraisal
+If you and we fail to agree on the amount of loss, either may demand an appraisal of the loss. Each party will choose a competent and impartial appraiser within 20 days after receiving a written request from the other.
+D. Suit Against Us
+No action can be brought against us unless there has been full compliance with all of the terms under Section I of this policy and the action is started within two years after the date of loss.
+E. Loss Payment
+We will pay you unless some other person is named in the policy or is legally entitled to receive payment. Loss will be payable 60 days after we receive your proof of loss.
+F. Mortgage Clause
+If a mortgagee is named in this policy, any loss payable under Coverage A or B will be paid to the mortgagee and you, as interests appear.
+Page 5 of 6
+SECTION II - EXCLUSIONS
+A. Motor Vehicle Liability
+Coverages E and F do not apply to any motor vehicle liability.
+B. Expected Or Intended Injury
+Coverages E and F do not apply to bodily injury or property damage which is expected or intended by an insured.
+C. Business
+Coverages E and F do not apply to bodily injury or property damage arising out of or in connection with a business conducted from the residence premises.
+Page 6 of 6
+SECTIONS I AND II - CONDITIONS
+A. Policy Period
+This policy applies only to loss which occurs during the policy period.
+B. Concealment Or Fraud
+We provide no coverage for an insured who, whether before or after a loss, has intentionally concealed or misrepresented any material fact or circumstance, engaged in fraudulent conduct, or made false statements relating to this insurance.
+C. Cancellation
+You may cancel this policy at any time by returning it to us or by letting us know in writing of the date cancellation is to take effect.
+D. Nonrenewal
+We may elect not to renew this policy. We may do so by delivering to you, or mailing to you at your mailing address shown in the Declarations, written notice at least 30 days before the expiration date of this policy.
+`;
+
+const ENDORSEMENTS = `JRM HO 101 FL 03 25
+SPECIAL PROVISIONS - FLORIDA
+
+SECTION I - EXCLUSIONS, Paragraph A.2. Earth Movement is replaced by the following:
+2. Earth Movement
+Earth Movement means earthquake, landslide, mudflow or subsidence, whether caused by natural or human forces. This exclusion does not apply to catastrophic ground cover collapse.
+
+SECTION I - CONDITIONS, Paragraph A. Duties After Loss is amended: the words "within 60 days after our request" are replaced by "within 60 days after our written request, which will include a proof of loss form".
+
+SECTION I - EXCLUSIONS, Paragraph A.8. Intentional Loss is replaced by the following:
+8. Intentional Loss
+Intentional Loss means any loss arising out of any act an insured commits or conspires to commit with the intent to cause a loss. This exclusion does not apply to an insured who did not cooperate in or contribute to the creation of the loss.
+
+With respect to the Concealment Or Fraud condition that applies to both Sections, we replace that condition with the following:
+B. Concealment Or Fraud
+We do not provide coverage for an insured who has intentionally concealed or misrepresented any material fact or circumstance, engaged in fraudulent conduct, or made false statements relating to this insurance, if the concealment, misrepresentation or statement was made after a loss.
+
+The following is added to SECTION I - EXCLUSIONS, Paragraph A.:
+10. Sinkhole Loss
+Sinkhole Loss means loss caused by sinkhole activity, unless Sinkhole Loss coverage is shown in the Declarations.
+
+Hurricane deductible: the hurricane deductible shown in the Declarations applies to loss caused by windstorm during a hurricane.
+---
+JRM HO 101 LA 06 24
+SPECIAL PROVISIONS - LOUISIANA
+
+SECTION I - CONDITIONS, Paragraph D. Suit Against Us is replaced by the following:
+D. Suit Against Us
+No action can be brought against us unless there has been full compliance with all of the terms under Section I of this policy and the action is started within 24 months after the inception of the loss.
+
+In Section I Conditions, the Appraisal provision no longer applies.
+
+SECTION I - EXCLUSIONS, Paragraph A.3. Water is replaced by the following:
+3. Water
+Water means flood, surface water, waves, tidal water or overflow of a body of water, or water which backs up through sewers or drains, unless Water Backup coverage is shown in the Declarations.
+
+SECTION I - EXCLUSIONS, Paragraph A.8. Neglect is replaced by the following:
+5. Neglect
+Neglect means neglect of an insured to use all reasonable means to save and preserve property at and after the time of a loss, when the property is endangered by a peril insured against.
+---
+JRM HO 101 TX 07 22
+SPECIAL PROVISIONS - TEXAS
+
+SECTION I - EXCLUSIONS, Paragraph B.3. Fungi, Wet Rot Or Bacteria is deleted.
+
+We replace item 1 of the Section I Exclusions (Ordinance Or Law) with the following:
+1. Ordinance Or Law
+Ordinance Or Law means any ordinance or law requiring or regulating the construction, demolition, remodeling, renovation or repair of property, except to the extent coverage is provided under Ordinance Or Law Coverage shown in the Declarations.
+
+SECTION I - CONDITIONS, Paragraph E. Loss Payment is amended: the words "60 days after we receive your proof of loss" are replaced by "5 business days after we notify you that we will pay the claim".
+
+SECTIONS I AND II - CONDITIONS, Paragraph D. Nonrenewal is amended: the words "at least 30 days" are replaced by "at least 30 days, with the reason for nonrenewal,".
+---
+JRM HO 101 AZ 06 24
+SPECIAL PROVISIONS - ARIZONA
+
+SECTION I - CONDITIONS, Paragraph C. Appraisal is replaced by the following:
+C. Appraisal
+If you and we fail to agree on the amount of loss, either may demand an appraisal of the loss. Each party will choose a competent and impartial appraiser within 30 days after receiving a written request from the other.
+---
+JRM HO 101 AZ 01 27
+SPECIAL PROVISIONS - ARIZONA
+
+SECTION I - CONDITIONS, Paragraph C. Appraisal is replaced by the following:
+C. Appraisal
+If you and we fail to agree on the amount of loss, either may make a written demand for an appraisal. Each party will choose a competent and impartial appraiser within 30 days after receiving the written demand.
+
+SECTIONS I AND II - CONDITIONS, Paragraph B. Concealment Or Fraud is replaced by the following:
+B. Concealment Or Fraud
+We provide no coverage for an insured who has intentionally concealed or misrepresented any material fact or circumstance with intent to deceive us.
+---
+JRM HO 101 NV 03 25
+SPECIAL PROVISIONS - NEVADA
+
+Earth Movement, as described under the Section I exclusions, is amended so that the words "earthquake, landslide, mudflow, subsidence or sinkhole" read "earthquake, landslide, mudflow or subsidence".
+
+SECTION I - CONDITIONS, Paragraph A. Duties After Loss is replaced by the following:
+A. Duties After Loss
+In case of a loss to covered property, you must give prompt notice to us, protect the property from further damage, and send to us, within 60 days after we provide you a proof of loss form, your signed proof of loss.
+`;
+
+const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+const T = [
+  ['DEN-EM-01', 'Denial', 'FL;LA;TX;AZ;NV;CO;GA', 'Section I - Exclusions A.2', 'Earth Movement means earthquake, landslide, mudflow, subsidence or sinkhole, whether caused by natural or human forces.'],
+  ['DEN-WTR-01', 'Denial', 'FL;LA;TX;AZ;NV;CO;GA', 'Section I - Exclusions A.3', 'water below the surface of the ground which seeps through a foundation'],
+  ['ROR-FRD-01', 'Reservation of rights', 'FL;LA;TX;AZ;NV;CO', 'Sections I and II - Conditions B', 'We provide no coverage for an insured who, whether before or after a loss, has intentionally concealed or misrepresented any material fact or circumstance'],
+  ['ROR-DUT-01', 'Reservation of rights', 'FL;LA;TX;AZ;NV;CO;GA', 'Section I - Conditions A', 'send to us, within 60 days after our request, your signed, sworn proof of loss'],
+  ['APR-ACK-01', 'Appraisal acknowledgment', 'FL;LA;TX;AZ;NV;CO', 'Section I - Conditions C', 'Each party will choose a competent and impartial appraiser within 20 days after receiving a written request from the other.'],
+  ['DEN-NEG-01', 'Denial', 'FL;LA;TX;AZ;NV;CO', 'Section I - Exclusions A.5', 'Neglect means neglect of an insured to use all reasonable means to save and preserve property at and after the time of a loss.'],
+  ['DEN-INT-01', 'Denial', 'FL;LA;TX;AZ;NV;CO', 'Section I - Exclusions A.8', 'Intentional Loss means any loss arising out of any act an insured commits or conspires to commit with the intent to cause a loss.'],
+  ['DEN-FWK-01', 'Partial denial', 'FL;LA;TX;AZ;NV;CO;GA', 'Section I - Exclusions B.2', 'Faulty, inadequate or defective planning, design, workmanship, materials or maintenance.'],
+  ['DEN-MLD-01', 'Partial denial', 'FL;LA;TX;AZ;NV;CO', 'Section I - Exclusions B.3', 'Presence, growth or spread of fungi, wet rot or bacteria'],
+  ['DEN-ORD-01', 'Partial denial', 'FL;LA;TX;AZ;NV;CO', 'Section I - Exclusions A.1', 'Ordinance Or Law means any ordinance or law requiring or regulating the construction, demolition, remodeling, renovation or repair of property.'],
+  ['PAY-01', 'Payment', 'FL;LA;TX;AZ;NV;CO', 'Section I - Conditions E', 'Loss will be payable 60 days after we receive your proof of loss.'],
+  ['SUIT-01', 'Closing', 'FL;LA;TX;AZ;NV;CO', 'Section I - Conditions D', 'the action is started within two years after the date of loss'],
+  ['NR-01', 'Nonrenewal', 'FL;LA;TX;AZ;NV;CO', 'Sections I and II - Conditions D', 'written notice at least 30 days before the expiration date of this policy'],
+  ['DEN-WAR-01', 'Denial', 'FL;LA;TX;AZ;NV;CO', 'Section I - Exclusions A.6', 'War includes undeclared war, civil war, insurrection, rebellion or revolution.'],
+  ['DEN-PWR-01', 'Denial', 'FL;LA;TX;AZ;NV;CO', 'Section I - Exclusions A.4', 'We do not cover loss from a power failure, wherever it happens.'],
+];
+const TEMPLATES = 'template_id,letter_type,states,cites,quoted_text\n' + T.map(r => r.slice(0, 3).join(',') + ',' + q(r[3]) + ',' + q(r[4])).join('\n') + '\n';
+
+const NOTES = `Kickoff with Juniper Ridge Mutual claims ops on Dec 9, 2026. Homeowners claim letters go live Jan 12, 2027.
+Go-live states: FL, LA, TX, AZ, NV, CO.
+Base form is JRM HO 100 01 24 in every state.
+Colorado stays on the plain form until the CO amendatory clears the DOI; nothing to layer there yet.
+AZ: the 01 27 filing only kicks in for new business written on or after 1/1/27, so every open claim is still on 06 24.
+Their letter templates live in one library and get reused across states; they want to know which ones break where.
+LA adjusters still send appraisal acknowledgments out of habit, and claims ops is not sure that is right.
+GA is in the template library but is not part of this go-live.`;
+
+// What a careful reader takes from the open endorsement blocks and the notes. Used when no model key is set, so the
+// sample shows the agent's result, and as the plan the scripted test model submits. Every item passes the same checks.
+const READING = {
+  blocks: [
+    { block: 'FL 03 25 #4', action: 'replace', clause: 'I&II CONDITIONS B' },
+    { block: 'FL 03 25 #6', action: 'info' },
+    { block: 'LA 06 24 #2', action: 'delete', clause: 'I CONDITIONS C' },
+    { block: 'LA 06 24 #4', action: 'replace', clause: 'I EXCLUSIONS A.5' },
+    { block: 'TX 07 22 #2', action: 'replace', clause: 'I EXCLUSIONS A.1' },
+    { block: 'NV 03 25 #1', action: 'amend', clause: 'I EXCLUSIONS A.2', old_words: 'earthquake, landslide, mudflow, subsidence or sinkhole', new_words: 'earthquake, landslide, mudflow or subsidence' },
+  ],
+  scope: [{ states: ['FL', 'LA', 'TX', 'AZ', 'NV', 'CO'], line: 2 }],
+  editions: [{ state: 'AZ', edition: '06 24', line: 5 }],
+  base_only: [{ state: 'CO', line: 4 }],
+  questions: [
+    { question: 'LA 06 24 block 4 points at A.8 but names Neglect and carries a new item 5. I applied it to A.5 Neglect. Can you confirm, and correct the endorsement reference if it is a typo?' },
+    { question: 'The LA endorsement removes the Appraisal condition, so the appraisal acknowledgment template has nothing to cite there. Should LA adjusters stop sending it?', line: 7 },
+    { question: 'When the CO amendatory is approved, can you send it so CO letters can be checked again?', line: 4 },
+  ],
+  assumptions: [
+    { text: 'The FL hurricane deductible line changes no policy wording, so it is kept as a note on the FL policy, not as an edit.' },
+    { text: 'AZ claims open today are on the 06 24 edition; the 01 27 edition is loaded but not used.', line: 5 },
+    { text: 'GA templates are not checked, since GA is not part of this go-live.', line: 8 },
+  ],
+  summary: 'Every endorsement instruction is placed and CO is confirmed on the base form. What holds go-live is the template library: several templates quote wording a state changed or deleted.',
+};
+
+module.exports = { BASE, ENDORSEMENTS, TEMPLATES, NOTES, READING };
+
+;return module.exports})();
+const DOMAIN=(function(){const module={exports:{}};const exports=module.exports;const require=function(){return SAMPLE};'use strict';
+// Policy form intake: every edit and every check is code. The agent (lib/agent.js) only fills in what needs reading:
+// which clause an endorsement instruction written in loose words changes, which edition applies in a state, which
+// states are in scope or stay on the base form. validate() checks each of those against the forms and the notes and
+// drops what fails; build() applies the edits and checks the letter templates against each state's policy as amended.
+const S = require('./sample');
+
+// ---------- text helpers ----------
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9]+/g, ' ').trim();
+const squash = s => String(s == null ? '' : s).replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+const unquote = s => squash(s).replace(/"[^"]*"/g, ' ');
+const flat = s => squash(s).toLowerCase().replace(/[\u2018\u2019]/g, "'");
+// Exact words and punctuation, ignoring case, spacing and curly quotes: a quote that stops where the policy's sentence
+// goes on is not the policy's sentence.
+const quoted = (hay, needle) => { const n = flat(needle); return !!n && flat(hay).includes(n); };
+const has = (hay, needle) => { const n = norm(needle); return !!n && (' ' + norm(hay) + ' ').includes(' ' + n + ' '); };
+const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+const namesState = (text, st) => new RegExp('\\b' + st + '\\b').test(text) || (STATES[st] && new RegExp('\\b' + STATES[st] + '\\b', 'i').test(text));
+const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(And|Or|Of)\b/g, w => w.toLowerCase());
+const edKey = e => { const m = String(e).match(/(\d{2}) (\d{2})/); return m ? +m[2] * 100 + +m[1] : 0; };
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false; const s = String(text || '').replace(/\r\n?/g, '\n');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+
+// ---------- forms ----------
+const SEC_RE = /^SECTIONS?\s+(I{1,3}|IV)(?:\s+AND\s+(I{1,3}|IV))?\s*[-–—:]\s*(.+?)\s*$/i;
+function sectionOf(line) {
+  const m = String(line).match(SEC_RE); if (!m) return null; const part = m[1].toUpperCase() + (m[2] ? '&' + m[2].toUpperCase() : '');
+  return { key: part + ' ' + m[3].toUpperCase().replace(/\s+/g, ' '), part, title: m[3].toUpperCase().replace(/\s+/g, ' '), label: (m[2] ? 'Sections ' + m[1].toUpperCase() + ' and ' + m[2].toUpperCase() : 'Section ' + m[1].toUpperCase()) + ' - ' + titleCase(m[3]) };
+}
+const isHeading = s => s.length <= 60 && !/[.;:,]$/.test(s);
+const MARK = /^(?:([A-Z])|(\d{1,2}))\.\s+(.+)$/;
+function parseForm(text) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.trim()); const ne = lines.filter(Boolean);
+  const out = { form: ne[0] || '', title: ne[1] || '', clauses: [], sections: [] }; let sec = null, page = 1, cur = null, letter = null;
+  lines.slice(1).forEach(l => {
+    if (!l) return; let m;
+    if ((m = l.match(/^Page (\d+)\b/i))) { page = +m[1]; return; }
+    const s = sectionOf(l); if (s) { sec = s; cur = null; letter = null; if (!out.sections.some(x => x.key === s.key)) out.sections.push(s); return; }
+    if (!sec) return;
+    if ((m = l.match(MARK)) && (m[1] || letter)) {
+      if (m[1]) letter = m[1]; const num = m[2] ? +m[2] : null; const head = isHeading(m[3]);
+      cur = { id: sec.key + ' ' + letter + (num ? '.' + num : ''), section: sec.key, section_label: sec.label, letter, num, heading: head ? m[3] : '', lines: head ? [] : [m[3]], page };
+      if (out.clauses.some(c => c.id === cur.id)) { cur.dup = true; } else out.clauses.push(cur); return;
+    }
+    if (cur) cur.lines.push(l);
+  });
+  out.clauses.forEach(c => { c.text = c.lines.join(' '); delete c.lines; });
+  return out;
+}
+const ref = c => c.letter + (c.num ? '.' + c.num : '');
+const label = c => c.section_label + ' ' + ref(c) + (c.heading ? ' ' + c.heading : '');
+// Body of a replacement or added clause: an optional "2. Heading" or "B. Heading" line, then the wording.
+function parseBody(lines) {
+  if (!lines.length) return { marker: null, heading: '', text: '' }; const m = lines[0].match(MARK);
+  if (!m) return { marker: null, heading: '', text: lines.join(' ') };
+  const head = isHeading(m[3]); return { marker: { letter: m[1] || null, num: m[2] ? +m[2] : null }, heading: head ? m[3] : '', text: (head ? [] : [m[3]]).concat(lines.slice(1)).join(' ') };
+}
+function parseEndorsements(text) {
+  const forms = [], problems = [];
+  String(text || '').replace(/\r/g, '').split(/^\s*-{3,}\s*$/m).forEach(chunk => {
+    const groups = []; let g = []; chunk.split('\n').map(l => l.trim()).forEach(l => { if (l) g.push(l); else if (g.length) { groups.push(g); g = []; } }); if (g.length) groups.push(g);
+    if (!groups.length) return; const head = groups[0]; const form = head[0]; const m = form.match(/\b([A-Z]{2})\s+(\d{2}\s\d{2})\s*$/);
+    if (!m || !STATES[m[1]]) { problems.push('Could not tell the state and edition of "' + form.slice(0, 60) + '". End the form number with the state code and edition, like "HO 101 FL 03 25".'); return; }
+    // The title can sit right under the form number or in its own group.
+    let rest = groups.slice(1), title = head[1] || '';
+    if (head.length > 2) rest = [head.slice(2)].concat(rest);
+    if (!title && rest.length && rest[0].length === 1 && !/[:.]$/.test(rest[0][0])) title = rest.shift()[0];
+    const st = m[1], ed = m[2];
+    forms.push({ form, state: st, edition: ed, title, blocks: rest.map((b, i) => ({ id: st + ' ' + ed + ' #' + (i + 1), n: i + 1, form, state: st, edition: ed, instruction: squash(b[0]), body: b.slice(1) })) });
+  });
+  return { forms, problems };
+}
+
+// ---------- references inside instructions and template citations ----------
+function sectionIn(ctx, text, strict) {
+  const titles = [...new Set(ctx.base.sections.map(s => s.title))].map(t => t.replace(/\s+/g, '\\s+')).join('|'); if (!titles) return null;
+  const re = new RegExp('SECTIONS?\\s+(I{1,3}|IV)(?:\\s+AND\\s+(I{1,3}|IV))?\\s*' + (strict ? '[-\\u2013\\u2014]\\s*' : '(?:[-\\u2013\\u2014,:]\\s*)?') + '(' + titles + ')', 'i');
+  const m = squash(text).match(re); if (!m) return null; const key = m[1].toUpperCase() + (m[2] ? '&' + m[2].toUpperCase() : '') + ' ' + m[3].toUpperCase().replace(/\s+/g, ' ');
+  return ctx.base.sections.some(s => s.key === key) ? key : null;
+}
+const headingsIn = (ctx, text) => ctx.base.clauses.filter(c => c.heading && has(unquote(text), c.heading));
+const clause = (ctx, id) => ctx.byId.get(id);
+// What code can settle on its own: an instruction in one of the standard forms, with section and paragraph that agree
+// with any heading it names.
+function ruleBlock(ctx, b) {
+  const ins = b.instruction, s = sectionIn(ctx, ins, true), p = ins.match(/\bParagraph\s+([A-Z])\.(?:(\d{1,2})\.?)?(?=[\s:,]|$)/);
+  let action = null;
+  if (/^the following is added to\b/i.test(ins)) action = 'add';
+  else if (/the words\s+"[^"]+"\s+are replaced by\s+"[^"]+"/i.test(ins)) action = 'amend';
+  else if (/is replaced by the following:?$/i.test(ins)) action = 'replace';
+  else if (/is deleted\.?$/i.test(ins)) action = 'delete';
+  if (!action) return { open: true, why: 'Not in a standard wording, so code will not guess which clause it changes.' };
+  if (!s || !p) return { open: true, why: 'Does not give both a section and a paragraph number.' };
+  if (action === 'add') { const id = s + ' ' + p[1]; return clause(ctx, id) && !p[2] ? { action, clause: id, from: 'rule' } : { open: true, why: 'The base form has no ' + id + ' to add to.' }; }
+  const id = s + ' ' + p[1] + (p[2] ? '.' + p[2] : ''), c = clause(ctx, id);
+  if (!c) return { open: true, why: 'The base form has no ' + id + '.' };
+  const named = headingsIn(ctx, ins);
+  if (named.length && !named.some(n => n.id === id)) return { open: true, conflict: true, why: 'Points at ' + label(c) + ' but names ' + named.map(n => n.heading).join(', ') + '.' };
+  if (action === 'amend') { const m = ins.match(/the words\s+"([^"]+)"\s+are replaced by\s+"([^"]+)"/i); return { action, clause: id, old_words: m[1], new_words: m[2], from: 'rule' }; }
+  return { action, clause: id, from: 'rule' };
+}
+// Candidate clauses for an open instruction: headings it names, and the clause its paragraph number points at.
+function candidates(ctx, b) {
+  const out = headingsIn(ctx, b.instruction).map(c => ({ clause: c.id, label: label(c), why: 'names its heading' }));
+  const s = sectionIn(ctx, b.instruction, false), p = b.instruction.match(/\b(?:Paragraph\s+([A-Z])\.(?:(\d{1,2})\.?)?|item\s+(\d{1,2}))/i);
+  if (s && p) { const id = p[1] ? s + ' ' + p[1] + (p[2] ? '.' + p[2] : '') : null; const c = id ? clause(ctx, id) : ctx.base.clauses.find(x => x.section === s && x.num === +p[3] && ctx.base.clauses.filter(y => y.section === s && y.num === +p[3]).length === 1);
+    if (c && !out.some(o => o.clause === c.id)) out.push({ clause: c.id, label: label(c), why: 'its paragraph number points here' }); }
+  return out;
+}
+function parseCite(ctx, cite) {
+  const s = sectionIn(ctx, cite, false); const m = squash(cite).match(/\b([A-Z])(?:\.(\d{1,2}))?\.?\s*$/); if (!s || !m) return null;
+  return s + ' ' + m[1] + (m[2] ? '.' + m[2] : '');
+}
+
+// ---------- inputs ----------
+function prepare(body) {
+  body = body || {}; const given = k => body[k] != null && String(body[k]).trim() !== '';
+  const own = given('base');
+  const baseText = own ? body.base : S.BASE, endText = given('endorsements') ? body.endorsements : own ? '' : S.ENDORSEMENTS;
+  const tplText = given('templates') ? body.templates : own ? '' : S.TEMPLATES, notesText = given('notes') ? body.notes : own ? '' : S.NOTES;
+  if ([baseText, endText, tplText, notesText].join('').length > 1500000) return { error: 'The forms, templates and notes are too large together. Send up to about 1.5 MB.' };
+  const base = parseForm(baseText); if (base.clauses.length < 3) return { error: 'Could not read the base form. It needs section headings like "SECTION I - EXCLUSIONS" and paragraphs like "A." or "1." under them.' };
+  const en = parseEndorsements(endText); if (en.forms.length > 120) return { error: 'More than 120 endorsements. Send one line of business at a time.' };
+  const grid = parseCSV(tplText); const h = (grid[0] || []).map(x => norm(x));
+  const col = names => h.findIndex(x => names.includes(x));
+  const tc = { id: col(['template id', 'template', 'id']), type: col(['letter type', 'type']), states: col(['states', 'state']), cites: col(['cites', 'citation', 'cited section', 'section']), quote: col(['quoted text', 'quote', 'policy text', 'quoted wording']) };
+  const templates = tc.quote < 0 || tc.cites < 0 ? [] : grid.slice(1, 2001).map((r, i) => ({ id: String((tc.id >= 0 ? r[tc.id] : '') || 'row ' + (i + 2)).trim(), type: tc.type >= 0 ? String(r[tc.type] || '').trim() : '', states: String(tc.states >= 0 ? r[tc.states] || '' : '').toUpperCase().split(/[;|\s/]+/).filter(x => STATES[x]), cites: String(r[tc.cites] || '').trim(), quote: String(r[tc.quote] || '').trim() })).filter(t => t.quote);
+  const lines = String(notesText).split(/\r?\n/).map(t => t.trim()).filter(Boolean).slice(0, 80).map((text, i) => ({ line: i + 1, text: text.slice(0, 400) }));
+  const ctx = { base, forms: en.forms, problems: en.problems.concat(tplText.trim() && !templates.length ? ['Could not read the templates CSV. It needs columns for cites and quoted_text.'] : []), templates, lines };
+  ctx.byId = new Map(base.clauses.map(c => [c.id, c])); ctx.blocks = [].concat(...en.forms.map(f => f.blocks));
+  ctx.isSample = squash(baseText) === squash(S.BASE) && squash(endText) === squash(S.ENDORSEMENTS) && squash(tplText) === squash(S.TEMPLATES) && squash(notesText) === squash(S.NOTES);
+  ctx.rule = new Map(ctx.blocks.map(b => [b.id, ruleBlock(ctx, b)]));
+  return { ctx };
+}
+
+// ---------- the rules reading of the notes (no model) ----------
+function readRules(ctx) {
+  const plan = { blocks: [], scope: [], editions: [], base_only: [], questions: [] };
+  ctx.lines.forEach(({ line, text }) => {
+    if (/(go-live|in scope|states)/i.test(text) && !/\bnot\b|n't\b/i.test(text)) { const st = (text.match(/\b[A-Z]{2}\b/g) || []).filter(x => STATES[x]); if (st.length) plan.scope.push({ states: st, line }); }
+    if (/\bbase form only\b|\bno amendatory\b/i.test(text)) Object.keys(STATES).forEach(st => { if (namesState(text, st)) plan.base_only.push({ state: st, line }); });
+  });
+  return plan;
+}
+
+// ---------- validate a plan ----------
+const VERB = { replace: /replace|instead|read as follows|following applies/i, delete: /delet|no longer appl|does not apply|is removed|is withdrawn/i, add: /\badd/i, amend: /amend|replaced by|\bread\b|changed/i };
+const EDITS = /replace|delet|\badd|no longer appl|instead|amend|\bread\b|changed|withdrawn/i;
+function checkBlock(ctx, b, x) {
+  const ins = b.instruction, a = String(x.action || '').toLowerCase(), body = parseBody(b.body);
+  if (!['replace', 'delete', 'add', 'amend', 'info'].includes(a)) return { why: 'Action must be replace, delete, add, amend or info.' };
+  if (a === 'info') return EDITS.test(unquote(ins)) ? { why: 'The instruction changes policy wording, so it cannot be kept as a note only.' } : { res: { action: 'info', from: 'agent' } };
+  if (!VERB[a].test(unquote(ins) + ' ' + (a === 'amend' ? ins : ''))) return { why: 'The instruction does not say to ' + a + ' anything.' };
+  const id = String(x.clause || '').trim().toUpperCase().replace(/\s+/g, ' '), c = clause(ctx, id);
+  if (!c) return { why: 'The base form has no ' + (id || 'clause given') + '.' };
+  const named = headingsIn(ctx, ins), sec = sectionIn(ctx, ins, false);
+  if (a === 'add') {
+    if (c.num) return { why: 'An added item goes under a lettered paragraph, like I EXCLUSIONS A.' };
+    if (sec !== c.section) return { why: 'The instruction does not name ' + c.section_label + '.' };
+    if (!body.marker || !body.text) return { why: 'The block has no numbered or lettered wording to add.' };
+    const nid = body.marker.num ? id + '.' + body.marker.num : c.section + ' ' + body.marker.letter; if (clause(ctx, nid)) return { why: nid + ' is already in the base form.' };
+    return { res: { action: 'add', clause: id, from: 'agent' } };
+  }
+  if (named.length) { if (!named.some(n => n.id === id)) return { why: 'The instruction names ' + named.map(n => n.heading).join(', ') + ', not ' + label(c) + '.' }; }
+  else { const tok = new RegExp('\\b(?:' + c.letter + '\\.' + (c.num || '') + (c.num ? '' : '(?!\\d)') + (c.num ? '|item\\s+' + c.num : '') + ')\\b', 'i'); if (sec !== c.section || !tok.test(ins)) return { why: 'The instruction neither names ' + label(c) + ' nor gives its section and number.' }; }
+  if (a === 'replace' && !body.text) return { why: 'The block has no new wording to put in place.' };
+  if (a === 'amend') {
+    const o = squash(x.old_words), n = squash(x.new_words);
+    if (!o || !n) return { why: 'An amendment needs the old words and the new words.' };
+    if (!squash(ins).includes(o) || !squash(ins).includes(n)) return { why: 'The old and new words must be copied exactly from the instruction.' };
+    return { res: { action: 'amend', clause: id, old_words: o, new_words: n, from: 'agent' } };
+  }
+  return { res: { action: a, clause: id, from: 'agent' } };
+}
+function validate(ctx, plan) {
+  plan = plan || {}; const rej = []; const lineText = n => (ctx.lines.find(l => l.line === +n) || {}).text; const used = new Set();
+  const res = new Map(); ctx.blocks.forEach(b => { const r = ctx.rule.get(b.id); if (!r.open) res.set(b.id, r); });
+  (Array.isArray(plan.blocks) ? plan.blocks : []).slice(0, 300).forEach(x => {
+    const b = ctx.blocks.find(k => k.id === String(x.block || '').trim()), what = 'Block ' + (x.block || '?') + ' as ' + (x.action || '?') + (x.clause ? ' ' + x.clause : '');
+    if (!b) return rej.push({ what, why: 'No such block in the endorsements.' });
+    if (res.has(b.id) && res.get(b.id).from === 'rule') return; // code already placed it from its standard wording
+    const r = checkBlock(ctx, b, x); if (r.why) return rej.push({ what, why: r.why }); res.set(b.id, r.res);
+  });
+  const statesIn = new Set(ctx.forms.map(f => f.state));
+  let scope = [];
+  (Array.isArray(plan.scope) ? plan.scope : []).slice(0, 10).forEach(x => { const t = lineText(x.line); (Array.isArray(x.states) ? x.states : [x.state]).forEach(st => {
+    st = String(st || '').toUpperCase(); const what = 'In scope: ' + st;
+    if (!STATES[st]) return rej.push({ what, why: 'Not a state code.' }); if (!t) return rej.push({ what, why: 'Cites no note line.' });
+    if (!namesState(t, st)) return rej.push({ what, why: 'Note line ' + x.line + ' does not name ' + st + '.' }); if (/\bnot\b|n't\b/i.test(t) && !/go-live states|in scope:/i.test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' says it is not in scope.' });
+    if (!scope.some(s => s.state === st)) { scope.push({ state: st, line: +x.line }); used.add(+x.line); } }); });
+  const scopeFrom = scope.length ? 'notes' : 'packet'; if (!scope.length) scope = [...statesIn].map(st => ({ state: st, line: null }));
+  const inScope = new Set(scope.map(s => s.state));
+  const editions = new Map();
+  (Array.isArray(plan.editions) ? plan.editions : []).slice(0, 60).forEach(x => {
+    const st = String(x.state || '').toUpperCase(), ed = String(x.edition || '').replace(/\D+/g, ' ').trim(), t = lineText(x.line), what = 'Edition ' + ed + ' for ' + st;
+    if (!ctx.forms.some(f => f.state === st && f.edition === ed)) return rej.push({ what, why: 'No ' + st + ' endorsement with that edition in the packet.' });
+    if (!t) return rej.push({ what, why: 'Cites no note line.' });
+    if (!namesState(t, st) || !new RegExp('\\b' + ed.replace(' ', '[ /]') + '\\b').test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' does not name ' + st + ' and edition ' + ed + '.' });
+    editions.set(st, { edition: ed, line: +x.line, from: 'notes' }); used.add(+x.line);
+  });
+  const baseOnly = new Map();
+  (Array.isArray(plan.base_only) ? plan.base_only : []).slice(0, 60).forEach(x => {
+    const st = String(x.state || '').toUpperCase(), t = lineText(x.line), what = 'Base form only in ' + st;
+    if (!STATES[st]) return rej.push({ what, why: 'Not a state code.' }); if (!t) return rej.push({ what, why: 'Cites no note line.' });
+    if (statesIn.has(st)) return rej.push({ what, why: 'The packet has an endorsement for ' + st + '.' });
+    if (!namesState(t, st) || !/plain form|base form|no amendatory|nothing to layer|no endorsement|without (an )?endorsement|unendorsed/i.test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' does not say ' + st + ' stays on the base form.' });
+    baseOnly.set(st, { line: +x.line }); used.add(+x.line);
+  });
+  const cite = arr => (Array.isArray(arr) ? arr : []).slice(0, 30).map(x => ({ text: String((x && (x.question || x.text)) || '').slice(0, 400), line: x && lineText(x.line) ? +x.line : null })).filter(x => x.text);
+  const questions = cite(plan.questions), assumptions = cite(plan.assumptions); questions.concat(assumptions).forEach(x => x.line && used.add(x.line));
+  ctx.lines.forEach(l => { if (l.text.includes(ctx.base.form) && ctx.base.form) used.add(l.line); });
+  return { res, scope, scopeFrom, inScope, editions, baseOnly, rejected: rej, questions, assumptions, used };
+}
+
+// ---------- apply the edits for one state ----------
+function stateLibrary(ctx, form, res) {
+  const lib = ctx.base.clauses.map(c => Object.assign({}, c, { status: 'base', source: ctx.base.form + ', page ' + c.page })), notes = [], failed = [];
+  const find = id => lib.find(c => c.id === id);
+  (form ? form.blocks : []).forEach(b => {
+    const r = res.get(b.id); if (!r) return; const src = b.form + ', block ' + b.n; const body = parseBody(b.body);
+    if (r.action === 'info') return notes.push({ block: b.id, text: b.instruction });
+    const c = find(r.clause);
+    if (r.action === 'add') { const nid = body.marker.num ? r.clause + '.' + body.marker.num : c.section + ' ' + body.marker.letter; if (find(nid)) return failed.push({ block: b.id, why: nid + ' is already there.' });
+      const kids = lib.filter(k => k.section === c.section && k.letter === c.letter); const at = lib.indexOf(kids[kids.length - 1]) + 1;
+      return lib.splice(at, 0, { id: nid, section: c.section, section_label: c.section_label, letter: body.marker.letter || c.letter, num: body.marker.num, heading: body.heading, text: body.text, page: null, status: 'added', source: src }); }
+    if (!c || c.status === 'deleted') return failed.push({ block: b.id, why: r.clause + ' is not in this state\'s policy by then.' });
+    if (r.action === 'delete') { c.status = 'deleted'; c.text = ''; c.source = src; return; }
+    if (r.action === 'replace') { c.text = body.text; if (body.heading) c.heading = body.heading; c.status = 'replaced'; c.source = src; return; }
+    const t = squash(c.text); let i = t.indexOf(r.old_words); if (i < 0) i = t.toLowerCase().indexOf(r.old_words.toLowerCase());
+    if (i < 0) return failed.push({ block: b.id, why: 'The words "' + r.old_words + '" are not in ' + r.clause + '.' });
+    c.text = t.slice(0, i) + r.new_words + t.slice(i + r.old_words.length); c.status = c.status === 'base' ? 'amended' : c.status; c.source = src;
+  });
+  return { lib, notes, failed };
+}
+function checkQuote(ctx, lib, t) {
+  const id = parseCite(ctx, t.cites), b = id && clause(ctx, id); if (!b) return { status: 'bad_cite', detail: 'Cites "' + t.cites + '", which is not a paragraph of the base form.' };
+  const c = lib.find(x => x.id === id);
+  if (!c || c.status === 'deleted') return { status: 'deleted', clause: id, detail: label(b) + ' is deleted here' + (c ? ' by ' + c.source : '') + '.' };
+  if (quoted(c.text, t.quote)) return c.status === 'base' || c.text.length <= b.text.length + 10 ? { status: 'ok', clause: id }
+    : { status: 'review', clause: id, detail: 'The quote still reads correctly, but ' + c.source + ' adds wording to this clause that the letter does not mention.', in_effect: c.text };
+  if (c.status !== 'base' && quoted(b.text, t.quote)) return { status: 'changed', clause: id, detail: 'Quotes base wording that ' + c.source + ' ' + c.status + '.', in_effect: c.text };
+  return { status: 'not_in_policy', clause: id, detail: 'The quoted words are not in ' + label(b) + ' or anywhere in that paragraph as it reads here.', in_effect: c.text };
+}
+
+// ---------- build the result ----------
+const ORDER = { not_in_policy: 0, deleted: 1, changed: 2, bad_cite: 3, review: 4, ok: 5 };
+const BAD = s => s !== 'ok' && s !== 'review';
+function build(ctx, plan, source) {
+  const v = validate(ctx, plan); const questions = [], blockers = [];
+  const byState = new Map(); ctx.forms.forEach(f => { if (!byState.has(f.state)) byState.set(f.state, []); byState.get(f.state).push(f); });
+  const states = [], libs = new Map(), failedAll = [];
+  const allStates = [...new Set(v.scope.map(s => s.state).concat([...byState.keys()]))];
+  allStates.forEach(st => {
+    const forms = (byState.get(st) || []).slice().sort((a, b) => edKey(b.edition) - edKey(a.edition)); const inScope = v.inScope.has(st);
+    let form = null, edFrom = null, edLine = null;
+    if (forms.length === 1) { form = forms[0]; edFrom = 'only edition'; }
+    else if (forms.length > 1) { const e = v.editions.get(st); if (e) { form = forms.find(f => f.edition === e.edition); edFrom = 'notes'; edLine = e.line; } else { form = forms[0]; edFrom = 'latest in packet';
+      if (inScope) questions.push({ question: st + ' has editions ' + forms.map(f => f.edition).join(' and ') + ' in the packet. Which one applies to the claims going live? I used ' + form.edition + ', the latest.', line: null }); } }
+    const L = stateLibrary(ctx, form, v.res); libs.set(st, L.lib); L.failed.forEach(f => failedAll.push(Object.assign({ state: st }, f)));
+    const cnt = { replaced: 0, amended: 0, deleted: 0, added: 0 }; L.lib.forEach(c => { if (cnt[c.status] != null) cnt[c.status]++; });
+    const base_only = v.baseOnly.get(st);
+    states.push({ state: st, in_scope: inScope, scope_line: (v.scope.find(s => s.state === st) || {}).line || null, form: form ? form.form : null, edition: form ? form.edition : null, edition_from: edFrom, edition_line: edLine, editions: forms.map(f => f.edition),
+      base_only: !!base_only, base_only_line: base_only ? base_only.line : null, changes: cnt, notes: L.notes });
+  });
+  // endorsement instructions
+  const chosen = new Set(states.map(s => s.form).filter(Boolean));
+  const blocks = ctx.blocks.map(b => { const r = v.res.get(b.id), rule = ctx.rule.get(b.id), c = r && r.clause ? clause(ctx, r.clause) : null, fail = failedAll.find(f => f.block === b.id);
+    const used = chosen.has(b.form); const status = !used ? 'not used' : fail ? 'open' : r ? (r.action === 'info' ? 'note' : 'placed') : 'open';
+    return { id: b.id, form: b.form, state: b.state, edition: b.edition, n: b.n, instruction: b.instruction, action: r ? r.action : null, clause: r && r.clause ? r.clause : null, clause_label: c ? label(c) : '', from: r ? (r.from === 'rule' ? 'standard wording' : 'agent') : '', status,
+      why: fail ? fail.why : !r ? rule.why : '', conflict: !!(rule && rule.conflict), candidates: !r ? candidates(ctx, b) : [] }; });
+  const open = blocks.filter(b => b.status === 'open' && v.inScope.has(b.state));
+  open.forEach(b => questions.push({ question: b.form + ', block ' + b.n + ': ' + b.why + ' Which clause does it change, and how?', line: null }));
+  // states in scope with nothing to layer
+  const missing = states.filter(s => s.in_scope && !s.form && !s.base_only);
+  missing.forEach(s => questions.push({ question: 'There is no ' + s.state + ' amendatory endorsement in the packet. Is ' + s.state + ' on the base form only, or can you send it?', line: null }));
+  // templates against each state's policy as amended, and against the base form alone
+  const pairs = [], naive = { pairs: 0, fails: 0 }, skipped = new Set(); const baseLib = ctx.base.clauses.map(c => Object.assign({ status: 'base' }, c));
+  ctx.templates.forEach(t => { t.states.forEach(st => {
+    if (!v.inScope.has(st)) { skipped.add(st); return; }
+    const k = checkQuote(ctx, libs.get(st) || baseLib, t), n0 = checkQuote(ctx, baseLib, t); naive.pairs++; if (BAD(n0.status)) naive.fails++;
+    pairs.push(Object.assign({ template: t.id, type: t.type, state: st, cites: t.cites, quote: t.quote }, k)); }); });
+  const tpl = ctx.templates.map(t => { const ps = pairs.filter(p => p.template === t.id); const bad = ps.filter(p => BAD(p.status)).sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+    return { template: t.id, type: t.type, cites: t.cites, quote: t.quote, states: ps.map(p => p.state), ok: ps.filter(p => !BAD(p.status)).map(p => p.state), review: ps.filter(p => p.status === 'review').map(p => ({ state: p.state, detail: p.detail, in_effect: p.in_effect })), bad: bad.map(p => ({ state: p.state, status: p.status, detail: p.detail, in_effect: p.in_effect || '' })), worst: bad.length ? bad[0].status : ps.some(p => p.status === 'review') ? 'review' : 'ok' }; })
+    .sort((a, b) => ORDER[a.worst] - ORDER[b.worst] || b.bad.length - a.bad.length);
+  const failing = tpl.filter(t => t.bad.length); const checked = { pairs: pairs.length, fails: pairs.filter(p => BAD(p.status)).length, review: pairs.filter(p => p.status === 'review').length, templates: failing.length, variants: [].concat(...failing.map(t => t.bad.filter(b => b.status === 'changed').map(b => t.template + ' ' + b.state))).length };
+  tpl.filter(t => t.worst === 'not_in_policy' && t.bad.length === t.states.length).forEach(t => questions.push({ question: t.template + ' quotes words that are not in the policy in any go-live state. Which clause should it quote?', line: null }));
+  tpl.filter(t => t.bad.some(b => b.status === 'deleted')).forEach(t => questions.push({ question: t.template + ' cites ' + t.cites + ', which ' + t.bad.filter(b => b.status === 'deleted').map(b => b.state).join(', ') + ' deletes. Should that state stop using this letter?', line: null }));
+  // matrix of clauses that differ from the base form somewhere in scope
+  const scopeStates = states.filter(s => s.in_scope).map(s => s.state); const ids = [];
+  scopeStates.forEach(st => (libs.get(st) || []).forEach(c => { if (c.status !== 'base' && !ids.includes(c.id)) ids.push(c.id); }));
+  const order = id => { const i = ctx.base.clauses.findIndex(c => c.id === id); if (i >= 0) return i; const g = id.replace(/\.\d+$/, ''); let k = -1; ctx.base.clauses.forEach((c, j) => { if (c.id === g || c.id.startsWith(g + '.')) k = j; }); return k + 0.5; };
+  const matrix = ids.sort((a, b) => order(a) - order(b)).map(id => { const any = scopeStates.map(st => (libs.get(st) || []).find(c => c.id === id)).find(Boolean); return { id, label: any ? (any.section_label + ' ' + ref(any) + (any.heading ? ' ' + any.heading : '')) : id, cells: Object.fromEntries(scopeStates.map(st => { const c = (libs.get(st) || []).find(x => x.id === id); return [st, c ? c.status : 'absent']; })) }; });
+  // the go-live call
+  if (ctx.problems.length) blockers.push({ type: 'packet', text: ctx.problems.join(' '), fix: 'Fix the form numbers or the CSV and run again.' });
+  if (open.length) blockers.push({ type: 'endorsements', text: open.length + ' endorsement instruction' + (open.length === 1 ? ' is' : 's are') + ' not placed on a clause: ' + open.map(b => b.state + ' block ' + b.n).join(', ') + '.', fix: 'Answer the questions, or run the agent to place them.' });
+  if (missing.length) blockers.push({ type: 'states', text: 'No endorsement and no word that it stays on the base form for ' + missing.map(s => s.state).join(', ') + '.', fix: 'Get the endorsement, or a note that the state is base form only.' });
+  if (failing.length) blockers.push({ type: 'templates', text: failing.length + ' of ' + tpl.length + ' templates quote wording that is not in force in at least one go-live state (' + checked.fails + ' template-state pairs).', fix: 'Make a state version of each, or point it at the wording in force. The download lists the wording to use.' });
+  const call = blockers.length ? 'HOLD' : 'READY FOR GO-LIVE';
+  const qs = questions.concat(v.questions.map(q => ({ question: q.text, line: q.line })));
+  const summary = call === 'HOLD' ? (open.length || missing.length ? 'The policy library is not complete yet' : 'Every endorsement instruction is placed') + ', and ' + (failing.length ? failing.length + ' templates would quote wording that is not in force in at least one state.' : 'no template problems were found.')
+    : 'Every endorsement instruction is placed and every template quotes wording in force in each state it is used in.';
+  return {
+    source, note: source === 'sample' ? 'No model key is set, so this shows the stored reading of the sample\'s open instructions and notes. Edit the inputs to see the rules alone.' : source === 'rules' ? 'No model key is set, so instructions are placed only when written in a standard form, and the notes are read with keyword rules.' : '',
+    base: { form: ctx.base.form, title: ctx.base.title, clauses: ctx.base.clauses.length, sections: ctx.base.sections.length },
+    forms: ctx.forms.map(f => ({ form: f.form, state: f.state, edition: f.edition, title: f.title, blocks: f.blocks.length, used: chosen.has(f.form) })),
+    states, blocks, matrix, templates: tpl, pairs, naive, checked, skipped_states: [...skipped],
+    counts: { blocks: blocks.filter(b => b.status !== 'not used').length, placed: blocks.filter(b => b.status === 'placed' || b.status === 'note').length, by_rule: blocks.filter(b => b.status !== 'not used' && b.from === 'standard wording').length, open: open.length, states: scopeStates.length },
+    gate: { call, blockers }, summary, agent_summary: plan && plan.summary && source === 'agent' ? String(plan.summary).slice(0, 300) : '',
+    questions: qs, assumptions: v.assumptions.map(a => a.text + (a.line ? ' (note line ' + a.line + ')' : '')), rejected: v.rejected,
+    unused_lines: ctx.lines.filter(l => !v.used.has(l.line)), scope_from: v.scopeFrom, libraries: Object.fromEntries([...libs].filter(([st]) => v.inScope.has(st)).map(([st, lib]) => [st, lib.map(c => ({ id: c.id, label: c.section_label + ' ' + ref(c) + (c.heading ? ' ' + c.heading : ''), status: c.status, source: c.source, text: c.text }))])),
+  };
+}
+function base(ctx) { return ctx.isSample ? build(ctx, S.READING, 'sample') : build(ctx, readRules(ctx), 'rules'); }
+
+// ---------- downloads ----------
+const cell = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function libraryCSV(r) { const out = [['state', 'clause_id', 'clause', 'status', 'source', 'wording'].join(',')]; Object.entries(r.libraries).forEach(([st, lib]) => lib.forEach(c => out.push([st, c.id, c.label, c.status, c.source, c.text].map(cell).join(',')))); return out.join('\n') + '\n'; }
+function templateCSV(r) { const out = [['template_id', 'letter_type', 'state', 'cites', 'problem', 'detail', 'quoted_text', 'wording_in_force'].join(',')]; r.pairs.filter(p => p.status !== 'ok').sort((a, b) => ORDER[a.status] - ORDER[b.status]).forEach(p => out.push([p.template, p.type, p.state, p.cites, p.status, p.detail, p.quote, p.in_effect || ''].map(cell).join(','))); return out.join('\n') + '\n'; }
+
+module.exports = { parseCSV, parseForm, parseEndorsements, parseBody, prepare, readRules, validate, build, base, candidates, ruleBlock, label, norm, has, libraryCSV, templateCSV, STATES };
+
+;return module.exports})();
+
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const inputs=()=>({base:$('base').value,endorsements:$('endorse').value,templates:$('tpl').value,notes:$('notes').value});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the open instructions and the notes'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const st=(t,k)=>'<span class="st '+(k||'')+'">'+esc(t)+'</span>',sm=x=>'<span class="m">'+x+'</span>';
+const CELL={ok:['ok','okk'],changed:['chg','chg'],deleted:['del','bad'],not_in_policy:['not','bad'],bad_cite:['cite','bad'],review:['rev','rev']};
+const WORD={changed:'quotes wording this state changed',deleted:'cites a clause this state deletes',not_in_policy:'quotes words that are not in the policy',bad_cite:'cites a paragraph the form does not have',review:'state adds wording'};
+const group=list=>{const m=new Map();list.forEach(b=>{const k=b.status+'|'+b.detail+'|'+b.in_effect;if(!m.has(k))m.set(k,Object.assign({states:[]},b));m.get(k).states.push(b.state)});return [...m.values()]};
+const SCELL={base:['',''],replaced:['rep','chg'],amended:['amd','chg'],deleted:['del','bad'],added:['add','rev'],absent:['','']};
+function paint(r,mode){R=r;const c=r.checked,sts=r.states.filter(s=>s.in_scope).map(s=>s.state);
+ $('nums').innerHTML=[[c.fails+' / '+c.pairs,'template-state pairs failing',c.fails?'r':''],[c.templates+' of '+r.templates.length,'templates need a fix',c.templates?'r':''],[r.counts.placed+' / '+r.counts.blocks,'endorsement instructions placed',r.counts.open?'r':''],[sts.length,'go-live states','']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ $('gate').innerHTML='<span class="call '+(r.gate.call==='HOLD'?'':'go')+'">'+r.gate.call+'</span><p>'+esc(r.summary)+(r.gate.blockers.length?'<span class="fix" style="display:block;margin-top:6px">'+r.gate.blockers.map(b=>'<b>'+esc(b.type)+':</b> '+esc(b.text)+' '+sm(esc(b.fix))).join('<br>')+'</span>':'')+(r.agent_summary?' '+sm('Agent: '+esc(r.agent_summary)):'')+'</p>';
+ $('tm').innerHTML='<thead><tr><th>Template</th>'+sts.map(s=>'<th class="c">'+s+'</th>').join('')+'</tr></thead><tbody>'+r.templates.map(t=>'<tr><td>'+esc(t.template)+sm(esc(t.type))+'<span class="ins">'+esc(t.cites)+'</span></td>'+sts.map(s=>{const p=r.pairs.find(x=>x.template===t.template&&x.state===s);if(!p)return '<td class="c"></td>';const k=CELL[p.status];return '<td class="c"><span class="cellb '+k[1]+'" title="'+esc(p.detail||'')+'">'+k[0]+'</span></td>'}).join('')+'</tr>').join('')+'</tbody>';
+ $('hook').innerHTML='Checked against the base form alone, '+(r.naive.pairs-r.naive.fails)+' of '+r.naive.pairs+' pairs pass. Checked against each state\'s policy as amended, <b>'+c.fails+' fail across '+c.templates+' templates</b>.'+(r.skipped_states.length?' Not checked because not in this go-live: '+esc(r.skipped_states.join(', '))+'.':'');
+ const bad=r.templates.filter(t=>t.bad.length||t.review.length);
+ $('fix').innerHTML=bad.length?bad.map(t=>'<div class="wd"><h3>'+esc(t.template)+' '+sm(esc(t.cites))+'</h3><ul>'+group(t.bad.concat(t.review.map(x=>Object.assign({status:'review'},x)))).map(b=>'<li><b>'+b.states.join(', ')+'</b> '+esc(WORD[b.status])+'. '+esc(b.detail||'')+(b.in_effect?'<span class="wf">'+esc(b.in_effect)+'</span>':'')+'</li>').join('')+'</ul><p class="s" style="margin:4px 0 0">Template quote: "'+esc(t.quote)+'"</p></div>').join(''):'<p class="s">Every template quotes wording in force in each state it is used in.</p>';
+ $('mxs').textContent=r.matrix.length+' clauses read differently in at least one go-live state. Every other clause reads as the base form.';
+ $('mx').innerHTML='<thead><tr><th>Clause</th>'+sts.map(s=>'<th class="c">'+s+'</th>').join('')+'</tr></thead><tbody>'+r.matrix.map(m=>'<tr><td>'+esc(m.label)+'</td>'+sts.map(s=>{const k=SCELL[m.cells[s]]||['',''];return '<td class="c">'+(k[0]?'<span class="cellb '+k[1]+'">'+k[0]+'</span>':'<span class="m">base</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+ const blks=r.blocks.slice().sort((a,b)=>(a.status==='open'?0:a.status==='not used'?2:1)-(b.status==='open'?0:b.status==='not used'?2:1));
+ $('blk').innerHTML='<thead><tr><th>Block</th><th>Placed as</th><th>How</th></tr></thead><tbody>'+blks.map(b=>'<tr><td>'+esc(b.id)+'<span class="ins">'+esc(b.instruction.length>170?b.instruction.slice(0,170)+'...':b.instruction)+'</span></td><td>'+(b.status==='open'?st('open','b')+'<span class="fix">'+esc(b.why)+(b.candidates.length?' Closest: '+esc(b.candidates.map(x=>x.label).join('; ')):'')+'</span>':b.status==='not used'?st('edition not used','w'):b.action==='info'?'note only':esc(b.action)+' '+esc(b.clause_label))+'</td><td class="why">'+esc(b.from)+(b.conflict&&b.status!=='open'?'<span class="trap">paragraph number and heading disagree; placed by heading</span>':'')+'</td></tr>').join('')+'</tbody>';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.line?sm('line '+q.line):'')+'</li>').join('')||'<li>No questions.</li>';
+ $('sts').innerHTML=r.states.filter(s=>s.in_scope).map(s=>'<li><b>'+s.state+'</b> '+(s.form?esc(s.form)+sm(s.edition_from==='notes'?'edition from note line '+s.edition_line+(s.editions.length>1?', also in packet: '+esc(s.editions.filter(e=>e!==s.edition).join(', ')):''):esc(s.edition_from)):s.base_only?'base form only'+sm('note line '+s.base_only_line):st('no endorsement','b'))+(s.notes.length?'<span class="fix">'+s.notes.map(n=>'Note kept: '+esc(n.text)).join('<br>')+'</span>':'')+'</li>').join('');
+ $('nts').innerHTML=r.assumptions.map(a=>'<li>Assumed: '+esc(a)+'</li>').concat(r.unused_lines.map(l=>'<li>Not used: '+esc(l.text)+sm('line '+l.line)+'</li>')).join('')||'<li>Nothing read from the notes.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+sm(esc(x.why))+'</li>').join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dllib').onclick=()=>save('policy-library-by-state.csv',D.libraryCSV(R),'text/csv');$('dlfix').onclick=()=>save('template-fixes.csv',D.templateCSV(R),'text/csv');
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+const fill=()=>{$('base').value=S.BASE;$('endorse').value=S.ENDORSEMENTS;$('tpl').value=S.TEMPLATES;$('notes').value=S.NOTES};
+$('reset').onclick=()=>{fill();msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Run the intake';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the endorsements and the notes</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+fill();paint(local());ping();
+</script></div></body></html>
